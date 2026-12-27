@@ -4,3 +4,4 @@ pandas
 PyMuPDF
 reportlab
 python-multipart
+streamlit
