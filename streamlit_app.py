@@ -154,13 +154,13 @@ with right:
     st.markdown("#### What you get")
     st.markdown(
         """
-        **01 — Normalized data**  
+        **01 — Normalized data**
         Consistent headers and trimmed values.
 
-        **02 — Cleaner records**  
+        **02 — Cleaner records**
         Empty and duplicate records removed.
 
-        **03 — Ready to download**  
+        **03 — Ready to download**
         Clean CSV or presentation-ready PDF.
         """
     )
