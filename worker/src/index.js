@@ -71,7 +71,7 @@ function stripHtml(html) {
 }
 
 async function searchWeb(query) {
-  const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+  const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&num=10&gbv=1`;
   const response = await fetch(searchUrl, {
     headers: {
       "User-Agent": "Mozilla/5.0 (compatible; KalkiResearchPrototype/1.0)",
@@ -81,20 +81,12 @@ async function searchWeb(query) {
   if (!response.ok) throw new Error(`Web search failed (${response.status}).`);
   const html = await response.text();
   const links = [];
-  const linkPattern = /href="([^"]*uddg=[^"]+)"/gi;
+  const linkPattern = /href="(https?:\/\/[^"]+)"/gi;
   let match;
-  while ((match = linkPattern.exec(html)) && links.length < 3) {
+  while ((match = linkPattern.exec(html)) && links.length < 10) {
     const target = decodeHtml(match[1]);
-    const queryMarker = target.indexOf("uddg=");
-    if (queryMarker === -1) continue;
-    const rawUrl = target.slice(queryMarker + 5).split("&")[0];
-    let url;
-    try {
-      url = decodeURIComponent(rawUrl);
-    } catch {
-      continue;
-    }
-    if (url.startsWith("http://") || url.startsWith("https://")) links.push(url);
+    if (target.includes("google.com") || target.includes("googleusercontent.com")) continue;
+    links.push(target);
   }
   return [...new Set(links)].slice(0, 3);
 }
