@@ -1046,27 +1046,28 @@ async function streamViaBackend(provider, modelId, targetHistory, signal, onChun
     throw new Error(await parseErrorMessage(response, `Backend request failed (${response.status}).`));
   }
 
-  async function searchWebViaBackend(query) {
-    const backendUrl = getEffectiveBackendUrl();
-    if (!backendUrl || !currentUser) throw new Error("Sign in and connect the backend before web search.");
-    const idToken = await currentUser.getIdToken();
-    const response = await fetch(`${backendUrl}/api/web-search`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${idToken}`,
-      },
-      body: JSON.stringify({ query }),
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error?.message || `Web search failed (${response.status}).`);
-    if (!data.answer) throw new Error("Web search returned no answer.");
-    const sources = (data.sources || [])
-      .map((source) => `- ${source.source}`)
-      .join("\n");
-    return `${data.answer}${sources ? `\n\nSources:\n${sources}` : ""}`;
-  }
   await consumeProviderStream(provider, response, signal, onChunk, onThinking);
+}
+
+async function searchWebViaBackend(query) {
+  const backendUrl = getEffectiveBackendUrl();
+  if (!backendUrl || !currentUser) throw new Error("Sign in and connect the backend before web search.");
+  const idToken = await currentUser.getIdToken();
+  const response = await fetch(`${backendUrl}/api/web-search`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify({ query }),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error?.message || `Web search failed (${response.status}).`);
+  if (!data.answer) throw new Error("Web search returned no answer.");
+  const sources = (data.sources || [])
+    .map((source) => `- ${source.source}`)
+    .join("\n");
+  return `${data.answer}${sources ? `\n\nSources:\n${sources}` : ""}`;
 }
 
 async function streamOllamaLocal(modelId, targetHistory, signal, onChunk, onThinking) {
