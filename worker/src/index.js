@@ -46,77 +46,78 @@ function corsHeaders(request, env) {
     headers["Access-Control-Allow-Origin"] = allowed[0];
   }
 
-  function decodeHtml(value) {
-    return value
-      .replace(/&amp;/gi, "&")
-      .replace(/&quot;/gi, '"')
-      .replace(/&#39;/gi, "'")
-      .replace(/&lt;/gi, "<")
-      .replace(/&gt;/gi, ">")
-      .replace(/&#x2F;/gi, "/");
-  }
-
-  function stripHtml(html) {
-    return decodeHtml(
-      html
-        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
-        .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
-        .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, " ")
-        .replace(/<[^>]+>/g, " ")
-        .replace(/\s+/g, " "),
-    ).trim();
-  }
-
-  async function searchWeb(query) {
-    const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-    const response = await fetch(searchUrl, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; KalkiResearchPrototype/1.0)",
-        Accept: "text/html",
-      },
-    });
-    if (!response.ok) throw new Error(`Web search failed (${response.status}).`);
-    const html = await response.text();
-    const links = [];
-    const linkPattern = /href="([^"]*uddg=[^"]+)"/gi;
-    let match;
-    while ((match = linkPattern.exec(html)) && links.length < 3) {
-      const target = decodeHtml(match[1]);
-      const queryMarker = target.indexOf("uddg=");
-      if (queryMarker === -1) continue;
-      const rawUrl = target.slice(queryMarker + 5).split("&")[0];
-      let url;
-      try {
-        url = decodeURIComponent(rawUrl);
-      } catch {
-        continue;
-      }
-      if (url.startsWith("http://") || url.startsWith("https://")) links.push(url);
-    }
-    return [...new Set(links)].slice(0, 3);
-  }
-
-  async function fetchSourceExcerpt(url) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12_000);
-    try {
-      const response = await fetch(url, {
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; KalkiResearchPrototype/1.0)" },
-        signal: controller.signal,
-      });
-      if (!response.ok) return null;
-      const contentType = response.headers.get("Content-Type") || "";
-      if (!contentType.includes("text/html")) return null;
-      const text = stripHtml(await response.text());
-      if (text.length < 200) return null;
-      return { source: url, text: text.slice(0, 1500) };
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
   return headers;
+}
+
+function decodeHtml(value) {
+  return value
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#x2F;/gi, "/");
+}
+
+function stripHtml(html) {
+  return decodeHtml(
+    html
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+      .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " "),
+  ).trim();
+}
+
+async function searchWeb(query) {
+  const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+  const response = await fetch(searchUrl, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (compatible; KalkiResearchPrototype/1.0)",
+      Accept: "text/html",
+    },
+  });
+  if (!response.ok) throw new Error(`Web search failed (${response.status}).`);
+  const html = await response.text();
+  const links = [];
+  const linkPattern = /href="([^"]*uddg=[^"]+)"/gi;
+  let match;
+  while ((match = linkPattern.exec(html)) && links.length < 3) {
+    const target = decodeHtml(match[1]);
+    const queryMarker = target.indexOf("uddg=");
+    if (queryMarker === -1) continue;
+    const rawUrl = target.slice(queryMarker + 5).split("&")[0];
+    let url;
+    try {
+      url = decodeURIComponent(rawUrl);
+    } catch {
+      continue;
+    }
+    if (url.startsWith("http://") || url.startsWith("https://")) links.push(url);
+  }
+  return [...new Set(links)].slice(0, 3);
+}
+
+async function fetchSourceExcerpt(url) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12_000);
+  try {
+    const response = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; KalkiResearchPrototype/1.0)" },
+      signal: controller.signal,
+    });
+    if (!response.ok) return null;
+    const contentType = response.headers.get("Content-Type") || "";
+    if (!contentType.includes("text/html")) return null;
+    const text = stripHtml(await response.text());
+    if (text.length < 200) return null;
+    return { source: url, text: text.slice(0, 1500) };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function jsonResponse(body, status, headers = {}) {
