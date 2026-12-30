@@ -71,24 +71,43 @@ function stripHtml(html) {
 }
 
 async function searchWeb(query) {
-  const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&num=10&gbv=1`;
+  const searchUrl =
+    `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=3&format=json&origin=*`;
   const response = await fetch(searchUrl, {
     headers: {
-      "User-Agent": "Mozilla/5.0 (compatible; KalkiResearchPrototype/1.0)",
-      Accept: "text/html",
+      "User-Agent": "KalkiResearchPrototype/1.0 (website: games-1819.web.app)",
+      Accept: "application/json",
     },
   });
   if (!response.ok) throw new Error(`Web search failed (${response.status}).`);
-  const html = await response.text();
-  const links = [];
-  const linkPattern = /href="(https?:\/\/[^"]+)"/gi;
-  let match;
-  while ((match = linkPattern.exec(html)) && links.length < 10) {
-    const target = decodeHtml(match[1]);
-    if (target.includes("google.com") || target.includes("googleusercontent.com")) continue;
-    links.push(target);
+  const data = await response.json();
+  const results = data.query?.search || [];
+  if (!results.length) return [];
+
+  const excerpts = [];
+  for (const result of results) {
+    const title = result.title || "";
+    if (!title) continue;
+    const extractUrl =
+      `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=1&titles=${encodeURIComponent(title)}&format=json&origin=*`;
+    const extractResponse = await fetch(extractUrl, {
+      headers: {
+        "User-Agent": "KalkiResearchPrototype/1.0 (website: games-1819.web.app)",
+        Accept: "application/json",
+      },
+    });
+    if (!extractResponse.ok) continue;
+    const extractData = await extractResponse.json();
+    const pages = extractData.query?.pages || {};
+    const page = Object.values(pages)[0];
+    const text = String(page?.extract || "").replace(/\s+/g, " ").trim();
+    if (text.length < 200) continue;
+    excerpts.push({
+      source: `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`,
+      text: text.slice(0, 1500),
+    });
   }
-  return [...new Set(links)].slice(0, 3);
+  return excerpts.slice(0, 3);
 }
 
 async function fetchSourceExcerpt(url) {
@@ -411,8 +430,7 @@ export default {
       const query = typeof body.query === "string" ? body.query.trim().slice(0, 500) : "";
       if (!query) return jsonResponse({ error: { message: "Search query is required." } }, 400, cors);
       try {
-        const links = await searchWeb(query);
-        const excerpts = (await Promise.all(links.map(fetchSourceExcerpt))).filter(Boolean);
+        const excerpts = await searchWeb(query);
         if (!excerpts.length) {
           return jsonResponse({ answer: "I could not find enough reliable web text to answer that question.", sources: [] }, 200, cors);
         }
