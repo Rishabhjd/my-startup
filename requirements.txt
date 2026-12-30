@@ -5,3 +5,6 @@ PyMuPDF
 reportlab
 python-multipart
 streamlit
+ddgs
+trafilatura
+requests

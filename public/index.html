@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-auth-state="loading" data-backdrop="aurora" data-density="cozy" data-font="modern" data-motion="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Prism Deck · Sign in</title>
+  <link rel="dns-prefetch" href="https://generativelanguage.googleapis.com">
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
+  <link rel="dns-prefetch" href="https://openrouter.ai">
+  <link rel="preconnect" href="https://openrouter.ai" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=12">
+</head>
+<body>
+  <div class="ambient-layer" aria-hidden="true"></div>
+
+  <!-- Session check overlay (prevents login flash for returning users) -->
+  <section id="auth-loading" class="gate-screen gate-loading" aria-live="polite" aria-label="Checking session">
+    <div class="gate-orb" aria-hidden="true"></div>
+    <p class="gate-loading-text">Checking your session…</p>
+  </section>
+
+  <!-- Google Gemini-style full-screen login gate -->
+  <section id="auth-gate" class="gate-screen gate-login" aria-labelledby="gate-title">
+    <div class="gate-card">
+      <div class="gate-orb" aria-hidden="true"></div>
+      <p class="eyebrow">Prism Deck AI</p>
+      <h1 id="gate-title" class="gate-title">Meet your multi-model AI workspace</h1>
+      <p class="gate-subtitle">
+        Sign in once with Google to start chatting across free frontier and open models — no API keys to copy or manage.
+      </p>
+
+      <div class="gate-models" aria-label="Supported model families">
+        <span class="gate-pill">Gemini</span>
+        <span class="gate-pill">Meta Llama 3.3</span>
+        <span class="gate-pill">DeepSeek R1</span>
+        <span class="gate-pill">Qwen 3.8</span>
+        <span class="gate-pill">Z.ai GLM 5.3</span>
+        <span class="gate-pill">Cohere</span>
+        <span class="gate-pill">Ollama Local</span>
+      </div>
+
+      <button id="gate-signin-btn" class="gate-google-btn" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.7-4.9 6.8-4.9z"/>
+        </svg>
+        <span id="gate-signin-label">Continue with Google</span>
+      </button>
+
+      <div id="gate-error" class="gate-error hidden" role="alert" aria-live="assertive"></div>
+
+      <p class="gate-foot">One-time sign-in · Stays signed in on this browser · Custom themes &amp; live speed telemetry</p>
+    </div>
+  </section>
+
+  <!-- Main authenticated workspace -->
+  <div id="workspace" class="workspace">
+    <aside id="studio-root" class="studio-host" aria-label="Prism Deck Studio"></aside>
+
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <p class="eyebrow">Prism Deck · Gemini · Workers AI · OpenRouter · Groq · Cohere · Ollama</p>
+          <div class="title-row">
+            <h1>AI Command Deck</h1>
+            <span id="metrics" class="metrics hidden" title="Time to first token and total response time"></span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <label class="sr-only" for="model">Model</label>
+          <select id="model" class="control model-select" title="Choose AI model"></select>
+
+          <label class="sr-only" for="mode">Response mode</label>
+          <select id="mode" class="control" title="Response speed and length">
+            <option value="fast">Fast</option>
+            <option value="balanced" selected>Balanced</option>
+            <option value="detailed">Detailed</option>
+          </select>
+
+          <button id="customize-btn" class="ghost-btn" type="button" title="Customize theme, colors, font & backdrop">
+            Customize
+          </button>
+
+          <button id="user-chip" class="user-chip" type="button" title="Click to sign out">
+            <img id="user-avatar" class="user-avatar hidden" alt="" referrerpolicy="no-referrer">
+            <span id="user-name">Account</span>
+            <span class="user-signout">Sign out</span>
+          </button>
+
+          <button id="export-btn" class="ghost-btn" type="button" title="Export chat as Markdown" disabled>Export</button>
+          <button id="clear-btn" class="ghost-btn" type="button" title="Clear conversation">Clear</button>
+          <span id="status" class="status" data-state="ready">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">Ready</span>
+          </span>
+        </div>
+      </header>
+
+      <section id="messages" class="messages" aria-live="polite" aria-label="Conversation">
+        <div class="welcome" id="welcome">
+          <div class="welcome-card">
+            <span class="hero-badge">Signed in · Zero Keys</span>
+            <p id="welcome-greeting" class="welcome-title">What would you like to build today?</p>
+            <p class="welcome-sub">
+              Switch live between <strong>Gemini</strong>, <strong>Meta Llama</strong>, <strong>DeepSeek R1</strong>, <strong>Qwen 3.8</strong>, <strong>Z.ai GLM 5.3</strong>, <strong>Cohere</strong>, and <strong>Ollama Local</strong>.
+              Use the <strong>Prism Deck</strong> rail to filter models, pick a persona, track TTFT speed telemetry, or click <kbd>Customize</kbd>.
+            </p>
+            <div class="chips" id="chips">
+              <button type="button" class="chip" data-prompt="Give me 5 quick tips to speed up a web app.">Speed up a web app</button>
+              <button type="button" class="chip" data-prompt="Compare Llama 3.3, DeepSeek R1, Qwen 3.8, GLM 5.3, and Gemini concisely.">Compare free models</button>
+              <button type="button" class="chip" data-prompt="Explain SSE streaming vs regular fetch in simple terms.">SSE vs fetch</button>
+              <button type="button" class="chip" data-prompt="Write a concise launch checklist for a small web product.">Launch checklist</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <form id="chat-form" class="composer">
+        <div class="input-wrap">
+          <label class="sr-only" for="prompt">Message</label>
+          <textarea id="prompt" rows="1" placeholder="Command your deck... (press / to focus)" autocomplete="off"></textarea>
+          <div class="input-meta">
+            <span id="context-info">0/12 context turns</span>
+            <span id="model-hint">Built-in Gemini</span>
+            <span id="char-count">0 chars</span>
+          </div>
+        </div>
+        <div class="composer-actions">
+          <button id="stop" class="stop-btn hidden" type="button" title="Stop generating (Esc)">Stop</button>
+          <button id="send" class="send-btn" type="submit">Send</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script type="module" src="chat.js?v=12"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ASHFALL: Father's Shadow</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="cinematic" class="cinematic">
+    <div class="scanlines"></div>
+    <div class="story-card">
+      <p class="eyebrow">CHAPTER ONE · NORTH DISTRICT</p>
+      <h1>ASHFALL</h1>
+      <h2>Father's Shadow</h2>
+      <div class="story">
+        <p>At sixteen, Eli Voss watched his father's hovercar disappear into the harbor smoke.</p>
+        <p>Three years later, an encrypted message points to the syndicate that silenced Daniel Voss—and Eli has chosen one path: find the truth, and make them answer.</p>
+      </div>
+      <button id="start">BEGIN THE HUNT</button>
+      <p class="controls">WASD to move · Mouse to aim · Click to fire · R to reload · ESC to pause</p>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="topbar">
+      <div><span class="label">MISSION</span><strong>BREACH THE FREIGHT YARD</strong></div>
+      <div class="objective" id="objective">Hostiles remaining: 8</div>
+    </div>
+    <div class="crosshair"></div>
+    <div class="bottom">
+      <div class="health"><span class="label">VITALS</span><div class="bar"><i id="healthbar"></i></div></div>
+      <div class="ammo"><strong id="ammo">18</strong><span>/ 72</span></div>
+    </div>
+  </div>
+
+  <div id="pause" class="pause hidden">
+    <h2>PAUSED</h2>
+    <button id="resume">RESUME</button>
+  </div>
+
+  <div id="complete" class="complete hidden">
+    <p class="eyebrow">NORTH DISTRICT · SECURED</p>
+    <h2>THEY KNOW YOU'RE COMING.</h2>
+    <p>Eli finds Daniel's old identification badge among the crates—a trail only the syndicate could have left.</p>
+    <button id="restart">PLAY AGAIN</button>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

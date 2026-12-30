@@ -1,0 +1,18 @@
+name = "games-1819-ai-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+FIREBASE_PROJECT_ID = "games-1819"
+ALLOWED_ORIGINS = "https://games-1819.web.app,https://games-1819.firebaseapp.com,http://localhost:5000,http://127.0.0.1:5000,http://localhost:5500,http://127.0.0.1:5500"
+RATE_LIMIT_PER_MINUTE = "20"
+
+# Store API keys securely as encrypted Worker secrets (never commit keys here):
+#   wrangler secret put GEMINI_API_KEY
+#   wrangler secret put OPENROUTER_API_KEY
+#   wrangler secret put GROQ_API_KEY
+#   wrangler secret put COHERE_API_KEY
+#   wrangler secret put OLLAMA_API_KEY

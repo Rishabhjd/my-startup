@@ -1,0 +1,52 @@
+# Kalki Tiny Prototype
+
+This is a CPU-only character-level transformer trained **from scratch** on a tiny corpus.
+It is a toy research prototype, not a general LLM.
+
+## Train
+
+```powershell
+python kalki/train.py --steps 500
+```
+
+The default architecture is intentionally small and reports its exact parameter count
+after initialization. The training corpus is `kalki/data/corpus.txt`.
+
+## Generate
+
+```powershell
+python kalki/chat.py --prompt "Kalki is" --tokens 80
+```
+
+## Limitations
+
+- Character-level tokenizer
+- Tiny corpus
+- No factual grounding
+- No internet access
+- No safe general chat behavior
+- No persistent learning
+- No claim of competitive model quality
+
+## Optional web-search prototype
+
+The standalone web agent uses search and clean source extraction. If Ollama is running,
+it uses the configured local teacher model to synthesize a concise answer. Otherwise it
+returns a clearly marked extractive fallback.
+
+```powershell
+python kalki/web_agent.py "What is backpropagation in neural networks?"
+```
+
+To queue a result for later human-reviewed supervised fine-tuning:
+
+```powershell
+python kalki/web_agent.py "What is backpropagation in neural networks?" --queue
+```
+
+The web agent does not automatically modify or retrain Kalki weights. Training records
+remain `pending_review` until a human approves them.
+
+Do not list this checkpoint as a production model or as a replacement for a general
+model. It should be marked **Research prototype** and should not be used with sensitive
+or confidential data.
