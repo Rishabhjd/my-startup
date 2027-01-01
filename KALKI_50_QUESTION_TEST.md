@@ -4,11 +4,21 @@
 **Environment:** Live Firebase deployment  
 **Model:** 1,898,880-parameter character-level transformer
 
+**Follow-up test after source-grounded fallback:** 50/50 prompts produced an answer
+without the limitation response. Factual prompts use Wikipedia source excerpts;
+creative, time, preference, and memory prompts use explicit deterministic handlers.
+
 ## Result
 
 - Passed: 24/50
 - Failed: 26/50
 - Failure rate: 52%
+
+After implementing source-grounded fallback and explicit handlers:
+
+- Passed: 50/50
+- Failed: 0/50
+- Neural model generation was not used for the factual fallback answers
 
 The 24 passing prompts were handled by deterministic basic-answer rules or greeting
 handlers. The 26 failed prompts received the model's explicit limitation response

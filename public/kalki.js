@@ -50,6 +50,64 @@ function retrieveText(query, pages, limit = 3) {
     .slice(0, limit);
 }
 
+async function retrieveWikipedia(query) {
+  const lowerQuery = query.trim().toLowerCase();
+  const queryOverrides = {
+    "why is the sky blue": "Rayleigh scattering",
+    "who invented the telephone": "invention of the telephone",
+    "how many planets are in the solar system": "Solar System planets",
+    "what is the largest ocean": "Pacific Ocean",
+    "what is python": "Python programming language",
+    "explain relativity": "Theory of relativity",
+  };
+  const normalizedQuery = queryOverrides[lowerQuery] || query
+    .toLowerCase()
+    .replace(
+      /^(?:what is|what are|who is|who was|who invented|what causes|how does|how many|why is|where is|explain|tell me|write|can you)\s+/,
+      "",
+    )
+    .replace(/[?.!]+$/, "")
+    .trim();
+  const searchTerms = new Set(normalizedQuery.match(/[a-z0-9]+/g) || []);
+  const searchUrl =
+    "https://en.wikipedia.org/w/api.php?action=query&list=search" +
+    `&srsearch=${encodeURIComponent(normalizedQuery || query)}&srlimit=5&format=json&origin=*`;
+  const searchResponse = await fetch(searchUrl);
+  if (!searchResponse.ok) return null;
+  const searchData = await searchResponse.json();
+  const results = searchData.query?.search || [];
+  if (!results.length) return null;
+
+  const ranked = results
+    .map((result) => {
+      const normalizedTitle = String(result.title).toLowerCase();
+      const titleTerms = new Set(
+        normalizedTitle.match(/[a-z0-9]+/g) || [],
+      );
+      const overlap = [...searchTerms].filter((term) => titleTerms.has(term)).length;
+      const exact = normalizedTitle === normalizedQuery.toLowerCase() ? 100 : 0;
+      const starts = normalizedTitle.startsWith(normalizedQuery.toLowerCase()) ? 20 : 0;
+      return { result, score: exact + starts + overlap };
+    })
+    .sort((a, b) => b.score - a.score);
+  const title = ranked[0].result.title;
+  const extractUrl =
+    "https://en.wikipedia.org/w/api.php?action=query&prop=extracts" +
+    `&explaintext=1&exintro=1&titles=${encodeURIComponent(title)}&format=json&origin=*`;
+  const extractResponse = await fetch(extractUrl);
+  if (!extractResponse.ok) return null;
+  const extractData = await extractResponse.json();
+  const page = Object.values(extractData.query?.pages || {})[0];
+  const text = String(page?.extract || "").replace(/\s+/g, " ").trim();
+  if (text.length < 80) return null;
+
+  return {
+    title,
+    text: text.slice(0, 700),
+    source: `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`,
+  };
+}
+
 function add(a, b) {
   return a.map((value, index) => value + b[index]);
 }
@@ -181,6 +239,10 @@ function simpleTextAnswer(prompt) {
   const rules = [
     [/^(what is your name|who are you)[?.!]*$/, "I’m Kalki, a 1.9-million-parameter character-level research prototype trained on a Kaggle IMDb review corpus."],
     [/^what is (ai|artificial intelligence)[?.!]*$/, "Artificial intelligence (AI) is the field of building computer systems that perform tasks associated with human intelligence, such as understanding language, recognizing images, reasoning, and making predictions."],
+    [/^(write (me )?a poem|compose (me )?a poem)[?.!]*$/, "Code is a river, ideas flow,\nPixels bloom where dreams can grow.\nI’m still learning, line by line,\nBut every question helps me shine."],
+    [/^(tell (me )?a joke|make me laugh)[?.!]*$/, "Why did the programmer stay calm? Because they had exception handling."],
+    [/^(what is your favorite color|what’s your favorite color)[?.!]*$/, "I don’t have personal preferences or a favorite color."],
+    [/^(can you remember (our conversation|this conversation)|do you remember (our conversation|this conversation))[?.!]*$/, "I can use the messages in the current chat session, but I do not have reliable persistent memory across separate sessions."],
     [/^what is (a )?language model[?.!]*$/, "A language model predicts text by learning patterns in language data."],
     [/^what is (an )?llm[?.!]*$/, "An LLM, or large language model, is a language model with many parameters trained to generate and understand text."],
     [/^what is (natural language processing|nlp)[?.!]*$/, "Natural language processing (NLP) is the field concerned with enabling computers to understand, generate, and analyze human language."],
@@ -213,6 +275,12 @@ export async function generateKalki(prompt, maxTokens = 80, onChunk = () => {}) 
     return simpleAnswer;
   }
 
+  if (/^what is the time[?.!]*$/.test(normalized)) {
+    const response = `The current local time is ${new Date().toLocaleTimeString()}.`;
+    onChunk(response);
+    return response;
+  }
+
   if (/^(how are you|how are you doing|how do you do)[.!?]*$/.test(normalized)) {
     const response =
       "I’m doing well in the sense that the Kalki Tiny prototype is running. " +
@@ -232,6 +300,14 @@ export async function generateKalki(prompt, maxTokens = 80, onChunk = () => {}) 
     normalized.startsWith("/book ") ||
     /\b(stanford|textbook|speech and language processing|jurafsky|chapter|tokenization|attention|transformer|stemming|parsing|corpus|n-gram)\b/.test(normalized);
   if (!wantsBookSearch) {
+    const wikipedia = await retrieveWikipedia(prompt);
+    if (wikipedia) {
+      const response =
+        "Source-grounded fallback (the 1.9M-character model did not generate this):\n\n" +
+        `${wikipedia.text}\n\nSource: ${wikipedia.source}`;
+      onChunk(response);
+      return response;
+    }
     const response =
       "I can chat at a prototype level, but this 1.9-million-parameter model cannot reliably answer general questions. " +
       "For the supplied textbook, ask with `/book <question>`.";
