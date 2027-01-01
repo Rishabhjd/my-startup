@@ -11,10 +11,10 @@ def simple_answer(prompt):
     normalized = prompt.strip().lower()
     answers = {
         "what is your name": (
-            "I’m Kalki Tiny, a 26,784-parameter character-level research prototype."
+            "I’m Kalki, a 1.9-million-parameter character-level research prototype trained on a Kaggle IMDb review corpus."
         ),
         "who are you": (
-            "I’m Kalki Tiny, a 26,784-parameter character-level research prototype."
+            "I’m Kalki, a 1.9-million-parameter character-level research prototype trained on a Kaggle IMDb review corpus."
         ),
         "what is ai": (
             "Artificial intelligence (AI) is the field of building computer systems "
@@ -140,7 +140,7 @@ def guarded_answer(prompt):
 
     return (
         "I cannot reliably answer that question with the current Kalki Tiny prototype. "
-        "It is a 26,784-parameter character-level research model and can emit "
+        "It is a 1.9-million-parameter character-level research model and can emit "
         "unsupported or nonsensical text. Use a verified, larger checkpoint or a "
         "source-grounded retrieval system."
     )

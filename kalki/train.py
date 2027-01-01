@@ -31,8 +31,8 @@ def main():
     parser.add_argument("--steps", type=int, default=500)
     parser.add_argument("--learning-rate", type=float, default=3e-3)
     parser.add_argument("--block-size", type=int, default=64)
-    parser.add_argument("--embd", type=int, default=32)
-    parser.add_argument("--layers", type=int, default=1)
+    parser.add_argument("--embd", type=int, default=160)
+    parser.add_argument("--layers", type=int, default=6)
     parser.add_argument("--heads", type=int, default=4)
     args = parser.parse_args()
 

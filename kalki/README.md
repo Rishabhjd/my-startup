@@ -1,12 +1,13 @@
 # Kalki Tiny Prototype
 
-This is a CPU-only character-level transformer trained **from scratch** on a tiny corpus.
-It is a toy research prototype, not a general LLM.
+This is a CPU-only character-level transformer trained **from scratch** on a Kaggle
+IMDb review corpus. The expanded checkpoint has about 1.9 million parameters.
+It remains a research prototype, not a general LLM.
 
 ## Train
 
 ```powershell
-python kalki/train.py --steps 500
+python kalki/train.py --corpus kalki/data/kaggle-imdb-corpus.txt --steps 300 --embd 160 --layers 6 --heads 4
 ```
 
 The default architecture is intentionally small and reports its exact parameter count

@@ -6,3 +6,7 @@ node_modules/
 .firebase/
 *.pyc
 *.log
+kaggle-dataset.zip
+kaggle-imdb/
+kalki/data/kaggle-imdb-corpus.txt
+kalki/checkpoints/*.pt

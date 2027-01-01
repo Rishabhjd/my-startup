@@ -64,6 +64,17 @@ fall back to a limitation notice or source-grounded textbook retrieval.
 The model is useful only as a learning/engineering prototype. It should not be listed
 as a general AI assistant or as a reliable source of NLP facts.
 
+## Expanded Kaggle corpus test
+
+The training corpus was expanded with the Kaggle IMDb Dataset of 50K Movie Reviews.
+The model was retrained from scratch as a 1,898,880-parameter, six-layer character
+transformer on CPU. The browser runtime was updated to support all six transformer
+blocks and the expanded checkpoint was exported for in-browser inference.
+
+The 1.9-million-parameter model remains a research prototype. Its generated text may
+still be inaccurate or incoherent, and deterministic basic answers remain separate
+from the neural model output.
+
 ## Required next stage
 
 To make Kalki answer human-like questions from a textbook, a practical next stage must

@@ -101,7 +101,7 @@ const STATIC_OLLAMA_CLOUD_MODELS = [
 const STATIC_KALKI_MODELS = [
   {
     id: "kalki-tiny",
-    label: "Kalki Tiny (Research prototype · from-scratch 26.8k parameters)",
+    label: "Kalki (Research prototype · 1.9M parameters)",
     provider: "kalki",
   },
 ];

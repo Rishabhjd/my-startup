@@ -96,7 +96,7 @@ function forward(data, tokens) {
   const embedding = config.n_embd;
   const heads = config.n_head;
   const headSize = embedding / heads;
-  const hidden = [];
+  let hidden = [];
 
   for (let position = 0; position < sequence; position += 1) {
     const tokenEmbedding = weights["token_embedding.weight"][tokens[position]];
@@ -104,63 +104,67 @@ function forward(data, tokens) {
     hidden.push(add(tokenEmbedding, positionEmbedding));
   }
 
-  const normalized1 = hidden.map((vector) =>
-    layerNorm(vector, weights["blocks.0.ln1.weight"], weights["blocks.0.ln1.bias"]),
-  );
-  const qkv = normalized1.map((vector) =>
-    linear(vector, weights["blocks.0.attn.qkv.weight"], weights["blocks.0.attn.qkv.bias"]),
-  );
-  const attended = normalized1.map((_, position) => new Array(embedding).fill(0));
+  for (let blockIndex = 0; blockIndex < config.n_layer; blockIndex += 1) {
+    const prefix = `blocks.${blockIndex}`;
+    const normalized1 = hidden.map((vector) =>
+      layerNorm(vector, weights[`${prefix}.ln1.weight`], weights[`${prefix}.ln1.bias`]),
+    );
+    const qkv = normalized1.map((vector) =>
+      linear(vector, weights[`${prefix}.attn.qkv.weight`], weights[`${prefix}.attn.qkv.bias`]),
+    );
+    const attended = normalized1.map(() => new Array(embedding).fill(0));
 
-  for (let head = 0; head < heads; head += 1) {
-    for (let queryPosition = 0; queryPosition < sequence; queryPosition += 1) {
-      const scores = [];
-      for (let keyPosition = 0; keyPosition <= queryPosition; keyPosition += 1) {
-        let score = 0;
-        for (let offset = 0; offset < headSize; offset += 1) {
-          const index = head * headSize + offset;
-          score +=
-            qkv[queryPosition][index] * qkv[keyPosition][embedding + index];
-        }
-        scores.push(score / Math.sqrt(headSize));
-      }
-      const probabilities = softmax(scores);
-      for (let offset = 0; offset < headSize; offset += 1) {
-        const outputIndex = head * headSize + offset;
-        let value = 0;
+    for (let head = 0; head < heads; head += 1) {
+      for (let queryPosition = 0; queryPosition < sequence; queryPosition += 1) {
+        const scores = [];
         for (let keyPosition = 0; keyPosition <= queryPosition; keyPosition += 1) {
-          value += probabilities[keyPosition] * qkv[keyPosition][2 * embedding + outputIndex];
+          let score = 0;
+          for (let offset = 0; offset < headSize; offset += 1) {
+            const index = head * headSize + offset;
+            score +=
+              qkv[queryPosition][index] * qkv[keyPosition][embedding + index];
+          }
+          scores.push(score / Math.sqrt(headSize));
         }
-        attended[queryPosition][outputIndex] = value;
+        const probabilities = softmax(scores);
+        for (let offset = 0; offset < headSize; offset += 1) {
+          const outputIndex = head * headSize + offset;
+          let value = 0;
+          for (let keyPosition = 0; keyPosition <= queryPosition; keyPosition += 1) {
+            value += probabilities[keyPosition] * qkv[keyPosition][2 * embedding + outputIndex];
+          }
+          attended[queryPosition][outputIndex] = value;
+        }
       }
     }
+
+    const projected = attended.map((vector) =>
+      linear(
+        vector,
+        weights[`${prefix}.attn.proj.weight`],
+        weights[`${prefix}.attn.proj.bias`],
+      ),
+    );
+    const residual1 = hidden.map((vector, index) => add(vector, projected[index]));
+    const normalized2 = residual1.map((vector) =>
+      layerNorm(vector, weights[`${prefix}.ln2.weight`], weights[`${prefix}.ln2.bias`]),
+    );
+    const mlp = normalized2.map((vector) => {
+      const expanded = linear(
+        vector,
+        weights[`${prefix}.mlp.0.weight`],
+        weights[`${prefix}.mlp.0.bias`],
+      ).map(gelu);
+      return linear(
+        expanded,
+        weights[`${prefix}.mlp.2.weight`],
+        weights[`${prefix}.mlp.2.bias`],
+      );
+    });
+    hidden = residual1.map((vector, index) => add(vector, mlp[index]));
   }
 
-  const projected = attended.map((vector) =>
-    linear(
-      vector,
-      weights["blocks.0.attn.proj.weight"],
-      weights["blocks.0.attn.proj.bias"],
-    ),
-  );
-  const residual1 = hidden.map((vector, index) => add(vector, projected[index]));
-  const normalized2 = residual1.map((vector) =>
-    layerNorm(vector, weights["blocks.0.ln2.weight"], weights["blocks.0.ln2.bias"]),
-  );
-  const mlp = normalized2.map((vector) => {
-    const expanded = linear(
-      vector,
-      weights["blocks.0.mlp.0.weight"],
-      weights["blocks.0.mlp.0.bias"],
-    ).map(gelu);
-    return linear(
-      expanded,
-      weights["blocks.0.mlp.2.weight"],
-      weights["blocks.0.mlp.2.bias"],
-    );
-  });
-  const residual2 = residual1.map((vector, index) => add(vector, mlp[index]));
-  const final = residual2.map((vector) =>
+  const final = hidden.map((vector) =>
     layerNorm(vector, weights["ln_f.weight"], weights["ln_f.bias"]),
   );
   const last = final.at(-1);
@@ -175,7 +179,7 @@ function forward(data, tokens) {
 function simpleTextAnswer(prompt) {
   const normalized = prompt.trim().toLowerCase();
   const rules = [
-    [/^(what is your name|who are you)[?.!]*$/, "I’m Kalki Tiny, a 26.8k-parameter character-level research prototype."],
+    [/^(what is your name|who are you)[?.!]*$/, "I’m Kalki, a 1.9-million-parameter character-level research prototype trained on a Kaggle IMDb review corpus."],
     [/^what is (ai|artificial intelligence)[?.!]*$/, "Artificial intelligence (AI) is the field of building computer systems that perform tasks associated with human intelligence, such as understanding language, recognizing images, reasoning, and making predictions."],
     [/^what is (a )?language model[?.!]*$/, "A language model predicts text by learning patterns in language data."],
     [/^what is (an )?llm[?.!]*$/, "An LLM, or large language model, is a language model with many parameters trained to generate and understand text."],
@@ -218,7 +222,7 @@ export async function generateKalki(prompt, maxTokens = 80, onChunk = () => {}) 
   }
   if (/^(hi|hello|hey|good morning|good evening)[!.?]*$/.test(normalized)) {
     const response =
-      "Hi. I’m Kalki Tiny, a 26.8k-parameter character-level research prototype. " +
+      "Hi. I’m Kalki, a 1.9-million-parameter character-level research prototype. " +
       "My current output is very limited and may be nonsensical.";
     onChunk(response);
     return response;
@@ -229,7 +233,7 @@ export async function generateKalki(prompt, maxTokens = 80, onChunk = () => {}) 
     /\b(stanford|textbook|speech and language processing|jurafsky|chapter|tokenization|attention|transformer|stemming|parsing|corpus|n-gram)\b/.test(normalized);
   if (!wantsBookSearch) {
     const response =
-      "I can chat at a prototype level, but this 26.8k-parameter model cannot reliably answer general questions. " +
+      "I can chat at a prototype level, but this 1.9-million-parameter model cannot reliably answer general questions. " +
       "For the supplied textbook, ask with `/book <question>`.";
     onChunk(response);
     return response;
@@ -240,7 +244,7 @@ export async function generateKalki(prompt, maxTokens = 80, onChunk = () => {}) 
   if (retrieved.length && retrieved[0].score >= 0.55) {
     const response =
       "I found relevant passages in the supplied Stanford NLP textbook. " +
-      "The 26.8k-parameter model cannot reliably synthesize these passages into a final answer, " +
+      "The 1.9-million-parameter model cannot reliably synthesize these passages into a final answer, " +
       "so here are the source excerpts:\n\n" +
       retrieved
         .map(
