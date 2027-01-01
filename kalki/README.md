@@ -7,7 +7,7 @@ It remains a research prototype, not a general LLM.
 ## Train
 
 ```powershell
-python kalki/train.py --corpus kalki/data/kaggle-imdb-corpus.txt --steps 300 --embd 160 --layers 6 --heads 4
+python kalki/train.py --corpus kalki/data/kaggle-imdb-corpus.txt --steps 300 --embd 160 --layers 6 --heads 4 --validation-fraction 0.1 --seed 2027
 ```
 
 The default architecture is intentionally small and reports its exact parameter count

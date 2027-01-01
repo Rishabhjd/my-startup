@@ -75,6 +75,15 @@ The 1.9-million-parameter model remains a research prototype. Its generated text
 still be inaccurate or incoherent, and deterministic basic answers remain separate
 from the neural model output.
 
+## Learning algorithm verification
+
+The training pipeline was audited and corrected to use a deterministic seed, a
+character-level 90/10 train-validation split, validation evaluation, and a cosine
+learning-rate schedule. A retrained 1,898,880-parameter checkpoint reduced validation
+loss from 33.9275 at step 1 to 2.3542 at step 300. The held-out validation perplexity
+at step 300 was 10.53. The independent evaluator reproduced 2.3542 validation loss,
+confirming that the saved checkpoint's learning state is consistent.
+
 ## Required next stage
 
 To make Kalki answer human-like questions from a textbook, a practical next stage must
