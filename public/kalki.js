@@ -148,6 +148,37 @@ function softmax(values) {
   return exponents.map((value) => value / total);
 }
 
+function encodeSubword(text, tokenizer) {
+  const vocab = new Map(tokenizer.vocab.map((token, index) => [token, index]));
+  const ranks = new Map(
+    tokenizer.merges.map(([left, right], index) => [`${left}\u0000${right}`, index]),
+  );
+  const unk = vocab.get("[UNK]");
+  const chunks = text.match(/\w+|[^\w\s]+|\s+/gu) || [];
+  const ids = [];
+
+  for (const chunk of chunks) {
+    let symbols = Array.from(chunk);
+    while (symbols.length > 1) {
+      let selected = null;
+      for (let index = 0; index < symbols.length - 1; index += 1) {
+        const rank = ranks.get(`${symbols[index]}\u0000${symbols[index + 1]}`);
+        if (rank != null && (selected == null || rank < selected.rank)) {
+          selected = { rank, index };
+        }
+      }
+      if (!selected) break;
+      symbols.splice(
+        selected.index,
+        2,
+        symbols[selected.index] + symbols[selected.index + 1],
+      );
+    }
+    ids.push(...symbols.map((symbol) => vocab.get(symbol) ?? unk));
+  }
+  return ids;
+}
+
 function forward(data, tokens) {
   const { config, weights } = data;
   const sequence = tokens.length;
@@ -339,9 +370,11 @@ export async function generateKalki(prompt, maxTokens = 80, onChunk = () => {}) 
     return response;
   }
 
-  const tokens = Array.from(prompt, (character) => data.stoi[character]);
+  const tokens = data.tokenizer
+    ? encodeSubword(prompt, data.tokenizer)
+    : Array.from(prompt, (character) => data.stoi[character]);
   if (tokens.some((token) => token === undefined)) {
-    throw new Error("Prompt contains characters outside the Kalki training vocabulary.");
+    throw new Error("Prompt contains characters outside the Kalki vocabulary.");
   }
 
   let output = prompt;
@@ -350,10 +383,12 @@ export async function generateKalki(prompt, maxTokens = 80, onChunk = () => {}) 
     const logits = forward(data, context);
     const probabilities = softmax(logits);
     let nextToken = probabilities.indexOf(Math.max(...probabilities));
-    const character = data.itos[String(nextToken)];
-    output += character;
+    const piece = data.tokenizer
+      ? data.tokenizer.vocab[nextToken]
+      : data.itos[String(nextToken)];
+    output += piece;
     tokens.push(nextToken);
-    onChunk(character);
+    onChunk(piece);
   }
   return output;
 }
