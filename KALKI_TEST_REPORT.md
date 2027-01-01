@@ -1,6 +1,7 @@
 # Kalki Tiny Prototype Test Report
 
 **Test date:** December 30, 2026
+**Re-test date:** January 1, 2027
 **Checkpoint:** 26,784 parameters
 **Tokenizer:** character-level, 374 characters
 **Corpus:** local prototype corpus plus extracted Stanford *Speech and Language
@@ -51,6 +52,14 @@ The supplied textbook was extracted and used as additional training text, but th
 concepts. It has too few parameters, too little useful training data for a general
 assistant, and a character-level tokenizer that cannot represent a coherent language
 model well at this scale.
+
+## January 1, 2027 re-test
+
+The browser and CLI basic-answer paths were re-tested after adding deterministic
+answers for common questions. The basic prompts in the original test now return
+coherent, relevant answers instead of random character continuations. This does not
+make the 26,784-parameter model a general assistant; unsupported questions still
+fall back to a limitation notice or source-grounded textbook retrieval.
 
 The model is useful only as a learning/engineering prototype. It should not be listed
 as a general AI assistant or as a reliable source of NLP facts.

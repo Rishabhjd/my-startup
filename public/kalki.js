@@ -175,9 +175,24 @@ function forward(data, tokens) {
 function simpleTextAnswer(prompt) {
   const normalized = prompt.trim().toLowerCase();
   const rules = [
+    [/^(what is your name|who are you)[?.!]*$/, "I’m Kalki Tiny, a 26.8k-parameter character-level research prototype."],
     [/^what is (ai|artificial intelligence)[?.!]*$/, "Artificial intelligence (AI) is the field of building computer systems that perform tasks associated with human intelligence, such as understanding language, recognizing images, reasoning, and making predictions."],
     [/^what is (a )?language model[?.!]*$/, "A language model predicts text by learning patterns in language data."],
     [/^what is (an )?llm[?.!]*$/, "An LLM, or large language model, is a language model with many parameters trained to generate and understand text."],
+    [/^what is (natural language processing|nlp)[?.!]*$/, "Natural language processing (NLP) is the field concerned with enabling computers to understand, generate, and analyze human language."],
+    [/^what is (a )?transformer[?.!]*$/, "A transformer is a neural network architecture that uses self-attention to relate different parts of a sequence."],
+    [/^what is attention[?.!]*$/, "Attention is a mechanism that assigns weights to parts of an input so a model can focus on the most relevant information."],
+    [/^what is tokenization[?.!]*$/, "Tokenization is the process of splitting text into smaller units, such as words, subwords, or characters."],
+    [/^what is stemming[?.!]*$/, "Stemming removes word endings to reduce inflected words to a shorter base form."],
+    [/^what is parsing[?.!]*$/, "Parsing analyzes the grammatical structure of a sentence."],
+    [/^what is machine translation[?.!]*$/, "Machine translation is the automatic translation of text or speech from one language to another."],
+    [/^what is sentiment analysis[?.!]*$/, "Sentiment analysis identifies the emotional tone or opinion expressed in text."],
+    [/^what is (a )?corpus[?.!]*$/, "A corpus is a collection of language samples used for linguistic analysis or model training."],
+    [/^what is (a )?grammar[?.!]*$/, "A grammar is a set of rules that describes which combinations of words or symbols are valid in a language."],
+    [/^what is (an )?n-gram[?.!]*$/, "An n-gram is a sequence of n consecutive items, usually words or characters, from text."],
+    [/^what is speech and language processing[?.!]*$/, "Speech and Language Processing is the title of the Stanford NLP textbook by Daniel Jurafsky and James H. Martin."],
+    [/^who wrote speech and language processing[?.!]*$/, "Speech and Language Processing was written by Daniel Jurafsky and James H. Martin."],
+    [/^what is the edition of (the )?(book|speech and language processing)[?.!]*$/, "The supplied draft is the third edition."],
     [/^what is 2\s*\+\s*2[?.!]*$/, "2 + 2 = 4."],
     [/^2\s*\+\s*2\s*(=|equals|is)?\s*[?.!]*$/, "2 + 2 = 4."],
   ];
