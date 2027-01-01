@@ -7,6 +7,7 @@ from pathlib import Path
 import torch
 
 from model import KalkiTinyTransformer
+from tokenizer import encode, load_tokenizer
 
 
 ROOT = Path(__file__).resolve().parent
@@ -17,13 +18,6 @@ def load_text(path):
     if len(text) < 100:
         raise ValueError("Training corpus is too small")
     return text
-
-
-def build_vocab(text):
-    characters = sorted(set(text))
-    stoi = {character: index for index, character in enumerate(characters)}
-    itos = {index: character for index, character in enumerate(characters)}
-    return stoi, itos
 
 
 def evaluate(model, encoded, block_size, batches=100):
@@ -62,6 +56,10 @@ def main():
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--validation-fraction", type=float, default=0.1)
     parser.add_argument("--eval-batches", type=int, default=100)
+    parser.add_argument(
+        "--tokenizer",
+        default=str(ROOT / "data" / "kalki-subword.json"),
+    )
     args = parser.parse_args()
 
     if not 0 < args.validation_fraction < 1:
@@ -70,8 +68,10 @@ def main():
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     text = load_text(Path(args.corpus))
-    stoi, itos = build_vocab(text)
-    encoded = torch.tensor([stoi[character] for character in text], dtype=torch.long)
+    tokenizer = load_tokenizer(args.tokenizer)
+    encoded = torch.tensor(encode(text, tokenizer), dtype=torch.long)
+    stoi = {token: index for index, token in enumerate(tokenizer["vocab"])}
+    itos = {str(index): token for index, token in enumerate(tokenizer["vocab"])}
     split = int(len(encoded) * (1 - args.validation_fraction))
     train_encoded = encoded[:split]
     validation_encoded = encoded[split:]
@@ -135,6 +135,7 @@ def main():
             "corpus": str(Path(args.corpus).resolve()),
             "validation_fraction": args.validation_fraction,
             "seed": args.seed,
+            "tokenizer": tokenizer,
         },
         output,
     )

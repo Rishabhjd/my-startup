@@ -10,6 +10,19 @@ It remains a research prototype, not a general LLM.
 python kalki/train.py --corpus kalki/data/kaggle-imdb-corpus.txt --steps 300 --embd 160 --layers 6 --heads 4 --validation-fraction 0.1 --seed 2027
 ```
 
+## Subword tokenizer
+
+The model training and export paths support a reproducible byte-pair-encoding
+subword tokenizer. Train or refresh it with:
+
+```powershell
+python kalki/tokenizer.py --corpus kalki/data/kaggle-imdb-corpus.txt --output kalki/data/kalki-subword.json --target-vocab-size 1000
+```
+
+The tokenizer is integrated into `train.py`; pass `--tokenizer` to select a different
+tokenizer file. Browser checkpoints include the tokenizer vocabulary and merge ranks
+needed for matching prompt encoding.
+
 The default architecture is intentionally small and reports its exact parameter count
 after initialization. The training corpus is `kalki/data/corpus.txt`.
 

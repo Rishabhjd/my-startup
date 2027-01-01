@@ -25,6 +25,7 @@ def main():
         "stoi": checkpoint["stoi"],
         "itos": checkpoint["itos"],
         "parameter_count": checkpoint["parameter_count"],
+        "tokenizer": checkpoint["tokenizer"],
         "weights": weights,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
